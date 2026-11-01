@@ -14,6 +14,7 @@ class iDisableVanillaAntiCheat {
 public:
     struct AfterMovementHook;
     struct PlayerActionHook;
+    struct HandleTransactionHook;
     struct Config {
         template <typename... Hooks>
         struct Listener {
@@ -33,17 +34,18 @@ public:
             void call(bool);
         };
 
-        int                               version{1};
-        HookDispatcher<AfterMovementHook> movement{false}; // 移动
-        Dispatcher<DestroyListener>       destroy{false};  // 挖掘
-        HookDispatcher<PlayerActionHook>  sprint{false};   // 疾跑
-        HookDispatcher<PlayerActionHook>  sneak{false};    // 潜行
-        HookDispatcher<PlayerActionHook>  glide{false};    // 滑翔
-        HookDispatcher<PlayerActionHook>  swim{false};     // 游泳
-        HookDispatcher<PlayerActionHook>  teleport{false}; // 传送
-        HookDispatcher<PlayerActionHook>  crawl{false};    // 爬行
-        HookDispatcher<PlayerActionHook>  fly{false};      // 飞行
-        HookDispatcher<PlayerActionHook>  sound{false};    // 同步音效
+        int                                   version{1};
+        HookDispatcher<AfterMovementHook>     movement{false}; // 移动
+        Dispatcher<DestroyListener>           destroy{false};  // 挖掘
+        HookDispatcher<HandleTransactionHook> place{false};    // 挖掘
+        HookDispatcher<PlayerActionHook>      sprint{false};   // 疾跑
+        HookDispatcher<PlayerActionHook>      sneak{false};    // 潜行
+        HookDispatcher<PlayerActionHook>      glide{false};    // 滑翔
+        HookDispatcher<PlayerActionHook>      swim{false};     // 游泳
+        HookDispatcher<PlayerActionHook>      teleport{false}; // 传送
+        HookDispatcher<PlayerActionHook>      crawl{false};    // 爬行
+        HookDispatcher<PlayerActionHook>      fly{false};      // 飞行
+        HookDispatcher<PlayerActionHook>      sound{false};    // 同步音效
     };
 
 public:

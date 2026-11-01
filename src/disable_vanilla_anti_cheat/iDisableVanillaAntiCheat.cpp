@@ -24,6 +24,8 @@
 #include <mc/world/actor/player/LayeredAbilities.h>
 #include <mc/world/actor/player/PlayerMovementSettings.h>
 #include <mc/world/actor/provider/SynchedActorDataAccess.h>
+#include <mc/world/inventory/transaction/IItemUseTransactionSubject.h>
+#include <mc/world/inventory/transaction/ItemUseInventoryTransaction.h>
 #include <mc/world/level/Level.h>
 #include <optional>
 
@@ -65,23 +67,32 @@ LL_STATIC_HOOK(
     HookPriority::Low,
     &ServerPlayerMovementCorrectionSystem::_afterMovementSimulation,
     void,
-    UserEntityIdentifierComponent const&,
-    Actor&                       actor,
-    PlayerAuthInputPacket const& packet,
-    ReplayStateComponent&        replay,
-    ActorRotationComponent const*,
-    ServerPlayerMovementComponent& serverPlayerMovement,
-    StateVectorComponent&,
-    BoatMovementComponent const*
+    UserEntityIdentifierComponent const& userIdentifier,
+    Actor&                               actor,
+    PlayerAuthInputPacket const&         packet,
+    ReplayStateComponent&                replay,
+    ActorRotationComponent const*        actorRotation,
+    ServerPlayerMovementComponent&       serverPlayerMovement,
+    StateVectorComponent&                stateVector,
+    BoatMovementComponent const*         boat
 ) {
-    actor.setPos(*packet.mPos);
+    serverPlayerMovement.mAcceptClientPosIfWithinDistanceSq->emplace(5.0f);
+    origin(userIdentifier, actor, packet, replay, actorRotation, serverPlayerMovement, stateVector, boat);
+}
 
-    auto& depen              = actor.mEntityContext->getOrAddComponent<DepenetrationComponent>();
-    depen.mTemporaryOverride = std::max(depen.mTemporaryOverride->value_or(Vec3{0, 0, 0}), {0.0f, 0.05f, 0.0f});
-
-    replay.mDivergenceCounter = 0;
-    replay.mForceCorrection   = false;
-    serverPlayerMovement.mAcceptClientPosIfWithinDistanceSq->reset();
+LL_TYPE_INSTANCE_HOOK(
+    iDisableVanillaAntiCheat::HandleTransactionHook,
+    HookPriority::Normal,
+    ItemUseInventoryTransaction,
+    &ItemUseInventoryTransaction::handle,
+    InventoryTransactionError,
+    IItemUseTransactionSubject&       player,
+    ILegacyItemUseTransactionSubject& legacy,
+    bool                              isSenderAuthority
+) {
+    player.setSelectedSlot(mSlot, ContainerID::Inventory);
+    mItem->mStackSize = player.getSelectedItem().mCount;
+    return origin(player, legacy, isSenderAuthority);
 }
 
 void iDisableVanillaAntiCheat::Config::DestroyListener::call(bool enable) {
