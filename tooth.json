@@ -6,7 +6,7 @@
   "info": {
     "name": "iDisableVanillaAntiCheat",
     "description": "A LeviLamina server mod for disabling the vanilla anti-cheat on your Minecraft server.",
-    "tags": ["platform:levilamina", "type:mod"],
+    "tags": ["platform:levilamina", "type:mod", "management"],
     "avatar_url": "https://raw.githubusercontent.com/MiracleForest/iDisableVanillaAntiCheat/refs/heads/release/icon.png"
   },
   "variants": [
